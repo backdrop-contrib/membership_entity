@@ -1,6 +1,8 @@
 # Changelog - Membership Entity
 
-## 1.x-1.4.0 (unreleased)
+## 1.x-1.4.0 (2026-12-09)
+
+Git tag: `1.x-1.4.0`.
 
 ### Added
 - Term setting "Term start date entry": date only, to the minute, or to the second (the default, as before). Hidden parts keep the time the term would start at, so a renewal still runs on from the last term's end (#28).
