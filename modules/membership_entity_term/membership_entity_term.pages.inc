@@ -666,10 +666,11 @@ function membership_entity_term_form(&$form, &$form_state) {
 
   $form['membership_term']['modifiers'] = array(
     '#type' => 'fieldset',
-    '#title' => t('Term Modifiers'),
-    '#description' => t('Modifiers are used to extend or reduce the term length by a set amount of time. eg. +1 month.'),
+    '#title' => t('Modify term'),
+    '#description' => t('Lengthen or shorten this term, or set the date it ends.'),
     '#collapsible' => TRUE,
-    '#collapsed' => FALSE,
+    // Closed until the term has modifiers, so they are never hidden.
+    '#collapsed' => empty($form_state['membership_term']['modifiers']),
     '#access' => user_access('administer membership terms'),
     '#tree' => TRUE,
     '#states' => array(
@@ -711,7 +712,7 @@ function membership_entity_term_form(&$form, &$form_state) {
 
   $form['membership_term']['modifiers']['options'] = array(
     '#type' => 'select',
-    '#title' => t('Select Modifier'),
+    '#title' => t('Change'),
     '#options' => array(
       '+1 day' => t('+1 day'),
       '+1 week' => t('+1 week'),
@@ -762,7 +763,7 @@ function membership_entity_term_form(&$form, &$form_state) {
   // Not needed for an end date, which is applied on save.
   $form['membership_term']['modifiers']['add'] = array(
     '#type' => 'submit',
-    '#value' => t('Add modifier'),
+    '#value' => t('Add to term'),
     '#validate' => array('membership_entity_term_modifier_add_validate'),
     '#submit' => array('membership_entity_term_modifier_add'),
     '#limit_validation_errors' => array(array('membership_term', 'modifiers')),
