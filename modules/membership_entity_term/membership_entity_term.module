@@ -375,7 +375,9 @@ function membership_entity_term_membership_entity_bundle_settings_defaults() {
     'grace_period' => 'none',
     'tz_handling' => 'site',
     'timezone_db' => 'UTC',
-    'available_term_lengths' => array(),
+    // A type that has never been configured can still be joined. Saving the
+    // settings needs at least one length, so a saved type always has its own.
+    'available_term_lengths' => array('1 year'),
     // Empty means terms run from wherever they start, which is the behaviour
     // every existing site has.
     'fixed_renewal_date' => '',

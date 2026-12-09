@@ -473,10 +473,14 @@ function membership_entity_edit_form($form, &$form_state, $membership = NULL, $t
     $settings_path = "admin/memberships/types/manage/$membership->type";
     $settings_item = menu_get_item($settings_path);
     if ($settings_item && $settings_item['access']) {
-      backdrop_set_message(t('Membership type %type is using the default settings. <a href="!url">Review its settings</a> to choose member roles, member numbers and more.', array(
+      $message = t('Membership type %type is using the default settings. <a href="!url">Review its settings</a> to choose member roles, member numbers and more.', array(
         '%type' => $membership->type,
         '!url' => url($settings_path),
-      )));
+      ));
+      if (module_exists('membership_entity_term')) {
+        $message .= ' ' . t('Until then, terms are one year long.');
+      }
+      backdrop_set_message($message);
     }
   }
 

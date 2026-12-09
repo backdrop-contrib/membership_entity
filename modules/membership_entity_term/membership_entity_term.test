@@ -109,6 +109,38 @@ class MembershipEntityTermCreateTestCase extends MembershipEntityTermWebTestCase
     $this->assertText('Membership 00001 has been created.', 'Membership with term created by admin.');
   }
 
+  /**
+   * Add a membership with a term before the settings have ever been saved.
+   *
+   * A fresh install offers a one year term, so a membership can be added
+   * straight away instead of stopping at "No term lengths have been
+   * configured".
+   */
+  public function testDefaultTermLength() {
+    config_set('membership_entity.settings', 'membership_entity_settings', array());
+
+    $admin = $this->backdropCreateUser(array('administer memberships', 'administer membership terms'));
+    $this->backdropLogin($admin);
+
+    $this->backdropGet('admin/memberships/add');
+    $this->assertNoText('No term lengths have been configured', 'No missing term length error.');
+    $this->assertText('Until then, terms are one year long.', 'The default settings notice mentions the one year term.');
+    $this->assertFieldByName('membership_term[term]', '1 year', 'A one year term is offered.');
+
+    $member = $this->backdropCreateUser(array('membership join'));
+    $edit = array(
+      'uid[0][value]' => $member->name,
+      'membership_term[status]' => MEMBERSHIP_ENTITY_ACTIVE,
+      'membership_term[term]' => '1 year',
+    );
+    $this->backdropPost(NULL, $edit, 'Save');
+    $this->assertText('Membership 00001 has been created.', 'A membership is created with the default term length.');
+
+    $mid = db_query('SELECT mid FROM {membership_entity} WHERE uid = :uid', array(':uid' => $member->uid))->fetchField();
+    $term = db_query('SELECT term FROM {membership_entity_term} WHERE mid = :mid', array(':mid' => $mid))->fetchField();
+    $this->assertEqual($term, '1 year', 'The membership has a one year term.');
+  }
+
 }
 
 /**

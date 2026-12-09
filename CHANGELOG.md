@@ -1,5 +1,10 @@
 # Changelog - Membership Entity
 
+## 1.x-1.4.0 (unreleased)
+
+### Changed
+- A membership type whose term settings have never been saved now offers a 1 year term, so a fresh install can add memberships with terms straight away; the default-settings notice says so (#27).
+
 ## 1.x-1.3.1 (2026-11-26)
 
 Git tag: `1.x-1.3.1`.
