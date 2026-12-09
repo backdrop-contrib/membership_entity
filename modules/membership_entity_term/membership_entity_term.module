@@ -389,10 +389,39 @@ function membership_entity_term_membership_entity_bundle_settings_defaults() {
     // means a type saved before the setting existed: end_of_day decides, see
     // membership_entity_term_ends().
     'term_ends' => '',
+    // How finely the term start date is entered: 'day', 'minute' or
+    // 'second'. 'second' is what every existing site has.
+    'start_granularity' => 'second',
     // Which view renders the term ledger on a membership page, as
     // "view_name:display_id".
     'term_list_view' => 'membership_entity_terms:term_list',
   );
+}
+
+/**
+ * The date format for entering a membership type's term start date.
+ *
+ * Only the parts the format shows are offered on the term form; the rest keep
+ * the value the term would otherwise have started with.
+ *
+ * @param array $settings
+ *   The membership type's bundle settings.
+ *
+ * @return string
+ *   A date format: 'Y-m-d', 'Y-m-d H:i' or 'Y-m-d H:i:s'.
+ */
+function membership_entity_term_start_format(array $settings) {
+  $granularity = isset($settings['start_granularity']) ? $settings['start_granularity'] : 'second';
+  switch ($granularity) {
+    case 'day':
+      return 'Y-m-d';
+
+    case 'minute':
+      return 'Y-m-d H:i';
+
+    default:
+      return DATE_FORMAT_DATETIME;
+  }
 }
 
 /**

@@ -89,6 +89,18 @@ function _membership_entity_term_settings_form(&$form, &$form_state, $data) {
     '#default_value' => membership_entity_term_ends($data),
     '#description' => t('Days are those of the timezone below. With either end of day choice, a renewal that carries on from the last term still runs a full term, and a year from 29 February ends on 28 February. On a fixed renewal date both end of day choices end on the last day of cover. Saving with an end of day choice also moves every existing term of this type to 23:59:59 on its end date; it never moves a date, so switching to "the day before" leaves existing members the cover they were given. Switching back to the time it started does not move anything.'),
   );
+  $form['membership_settings']['start_granularity'] = array(
+    '#type' => 'radios',
+    '#title' => t('Term start date entry'),
+    '#options' => array(
+      'day' => t('Date only'),
+      'minute' => t('Date and time, to the minute'),
+      'second' => t('Date and time, to the second'),
+    ),
+    '#default_value' => isset($data['start_granularity']) ? $data['start_granularity'] : 'second',
+    '#description' => t('How precisely the start date is entered when a term is added or edited. Parts not shown keep the time the term would otherwise start at, so a renewal still carries on exactly from the end of the last term.'),
+  );
+
   // Kept in step for code that still reads the old switch.
   $form['membership_settings']['end_of_day'] = array(
     '#type' => 'value',
@@ -570,13 +582,16 @@ function membership_entity_term_form(&$form, &$form_state) {
   // Convert to appropriate timezone for display.
   $timezone = date_get_timezone($bundle_settings['tz_handling'], $term->timezone);
   $start->setTimezone(new DateTimeZone($timezone));
+  $start_default = date_format_date($start, 'custom', DATE_FORMAT_DATETIME);
 
   $form['membership_term']['start'] = array(
     '#type' => 'date_select',
     '#title' => t('Term start date'),
     '#description' => t('Select the new membership term start date. The term end date will be calculated automatically based on the start date, term length, and any modifiers.'),
-    '#date_format' => DATE_FORMAT_DATETIME,
-    '#default_value' => date_format_date($start, 'custom', DATE_FORMAT_DATETIME),
+    '#date_format' => membership_entity_term_start_format($bundle_settings),
+    '#default_value' => $start_default,
+    // The full start, so parts the format hides can be put back on submit.
+    '#membership_entity_term_start_default' => $start_default,
     '#date_timezone' => $timezone,
     '#date_text_parts' => array('year'),
     '#date_increment' => 1,
@@ -704,6 +719,7 @@ function membership_entity_term_form(&$form, &$form_state) {
       '+3 months' => t('+3 months'),
       '+6 months' => t('+6 months'),
       'other' => t('Other'),
+      'end_date' => t('Set end date'),
     ),
   );
 
@@ -722,6 +738,28 @@ function membership_entity_term_form(&$form, &$form_state) {
     ),
   );
 
+  // An end date to aim for, turned into modifiers on save. Saves working out
+  // the difference by hand when a term must end on a given day: ending a
+  // lifetime term, or matching an associate's expiry to the main member's.
+  $form['membership_term']['modifiers']['end_date'] = array(
+    '#type' => 'date_select',
+    '#title' => t('End date'),
+    '#description' => t('The term will end on this date. On save, the modifiers needed to reach it from the start date and term length are calculated, and they replace any modifiers listed above.'),
+    '#date_format' => 'Y-m-d',
+    '#date_timezone' => $timezone,
+    '#date_text_parts' => array('year'),
+    '#date_year_range' => '-10:+10',
+    '#date_label_position' => 'above',
+    '#default_value' => '',
+    // Shown only for "Set end date"; validation ignores it otherwise.
+    '#states' => array(
+      'visible' => array(
+        ':input[name="membership_term[modifiers][options]"]' => array('value' => 'end_date'),
+      ),
+    ),
+  );
+
+  // Not needed for an end date, which is applied on save.
   $form['membership_term']['modifiers']['add'] = array(
     '#type' => 'submit',
     '#value' => t('Add modifier'),
@@ -733,21 +771,11 @@ function membership_entity_term_form(&$form, &$form_state) {
       'wrapper' => $wrapper_id,
       'effect' => 'fade',
     ),
-  );
-
-  // An end date to aim for, turned into modifiers on save. Saves working out
-  // the difference by hand when a term must end on a given day: ending a
-  // lifetime term, or matching an associate's expiry to the main member's.
-  $form['membership_term']['modifiers']['end_date'] = array(
-    '#type' => 'date_select',
-    '#title' => t('Or set the end date'),
-    '#description' => t('Optional. The term will end on this date. On save, the modifiers needed to reach it from the start date and term length are calculated, and they replace any modifiers listed above.'),
-    '#date_format' => 'Y-m-d',
-    '#date_timezone' => $timezone,
-    '#date_text_parts' => array('year'),
-    '#date_year_range' => '-10:+10',
-    '#date_label_position' => 'above',
-    '#default_value' => '',
+    '#states' => array(
+      'invisible' => array(
+        ':input[name="membership_term[modifiers][options]"]' => array('value' => 'end_date'),
+      ),
+    ),
   );
 
   // Add field UI items.
@@ -768,7 +796,9 @@ function membership_entity_term_form_validate($form, &$form_state) {
   // The end date is a 'Y-m-d' string when someone fills it in. Where the
   // modifiers are hidden (no "administer membership terms"), the date_select
   // still submits an array of empty date parts; treat that as no end date.
-  $end_date = (!empty($values['modifiers']['end_date']) && is_string($values['modifiers']['end_date'])) ? $values['modifiers']['end_date'] : '';
+  // It is shown only while "Set end date" is the chosen modifier, so a date
+  // left in it after choosing something else is ignored.
+  $end_date = (!empty($values['modifiers']['end_date']) && is_string($values['modifiers']['end_date']) && isset($values['modifiers']['options']) && $values['modifiers']['options'] == 'end_date') ? $values['modifiers']['end_date'] : '';
 
   // Prepare available term modifiers.
   if (empty($values['modifiers']['list']) || $values['term'] == 'lifetime') {
@@ -777,6 +807,16 @@ function membership_entity_term_form_validate($form, &$form_state) {
   else {
     $modifiers = array_map('_membership_entity_term_modifier_array_map', $values['modifiers']['list']);
     form_set_value($form['membership_term']['modifiers'], $modifiers, $form_state);
+  }
+
+  // The date widgets submit hidden time parts as zero. Take them from the
+  // start the form offered instead, or a date-only entry moves a renewal's
+  // start to midnight and away from the end of the term it follows.
+  $start_element = $form['membership_term']['start'];
+  if (!empty($values['start']) && is_string($values['start']) && !empty($start_element['#membership_entity_term_start_default'])) {
+    // Every format offered is a leading part of 'Y-m-d H:i:s'.
+    $shown = strlen(gmdate($start_element['#date_format'], 0));
+    $values['start'] = substr($values['start'], 0, $shown) . substr($start_element['#membership_entity_term_start_default'], $shown);
   }
 
   // Handle timezone conversion before saving.
@@ -811,6 +851,12 @@ function membership_entity_term_modifier_ajax_callback($form, $form_state) {
 function membership_entity_term_modifier_add_validate($form, &$form_state) {
   $values = &$form_state['values']['membership_term'];
   $modifier = $values['modifiers']['options'];
+
+  // An end date is applied on save, not added to the list.
+  if ($modifier == 'end_date') {
+    form_set_error('membership_term][modifiers][options', t('An end date is applied when the term is saved; there is nothing to add.'));
+    return;
+  }
 
   // Validate a custom term length.
   if ($modifier == 'other') {

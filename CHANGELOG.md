@@ -2,8 +2,12 @@
 
 ## 1.x-1.4.0 (unreleased)
 
+### Added
+- Term setting "Term start date entry": date only, to the minute, or to the second (the default, as before). Hidden parts keep the time the term would start at, so a renewal still runs on from the last term's end (#28).
+
 ### Changed
 - A membership type whose term settings have never been saved now offers a 1 year term, so a fresh install can add memberships with terms straight away; the default-settings notice says so (#27).
+- Term Modifiers: "Set end date" is a choice under Select Modifier and shows only the end date (no Add modifier button; applied on save). "Other" shows only the Other modifier box. The end date is ignored on save unless "Set end date" is chosen (#28).
 
 ## 1.x-1.3.1 (2026-11-26)
 
