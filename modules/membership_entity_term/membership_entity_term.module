@@ -1609,23 +1609,17 @@ function theme_membership_entity_term_modifiers_element($variables) {
   );
   $rows = array();
   $items = element_children($element);
-  if (!empty($items)) {
-    foreach ($items as $key) {
-      $rows[] = array(
-        'data' => array(
-          // We use #type => value instead of markup so that the modifier will
-          // be included in $form_state['values'].
-          array('data' => $element[$key]['value']['#value']),
-          array('data' => backdrop_render($element[$key]['remove'])),
-        ),
-      );
-    }
+  // No table until a modifier is added: an empty one only says it is empty.
+  if (empty($items)) {
+    return '';
   }
-  else {
-    $rows[]['data'] = array(
-      array(
-        'data' => t('Select a modifier and click "Add modifier" to add it to the list.'),
-        'colspan' => 2,
+  foreach ($items as $key) {
+    $rows[] = array(
+      'data' => array(
+        // We use #type => value instead of markup so that the modifier will
+        // be included in $form_state['values'].
+        array('data' => $element[$key]['value']['#value']),
+        array('data' => backdrop_render($element[$key]['remove'])),
       ),
     );
   }
