@@ -200,7 +200,7 @@
                         "exposed": true,
                         "expose": {
                             "operator_id": "member_id_op",
-                            "label": "Site id number",
+                            "label": "Membership number",
                             "operator": "member_id_op",
                             "identifier": "member_id",
                             "remember_roles": {

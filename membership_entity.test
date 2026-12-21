@@ -331,7 +331,15 @@ class MembershipEntityEditTestCase extends MembershipEntityWebTestCase {
     $this->backdropGet($edit_path);
     $this->assertTitle(format_string('Edit membership: @id | ' . config_get('system.core', 'site_name'), array('@id' => $membership->member_id)), 'Membership edit form displayed.');
     $this->assertNoFieldByName('member_id', $membership->member_id, 'The member id cannot be edited by a member.');
-    $this->assertText('Site id number: ' . $membership->member_id, 'The member id is displayed for the member on the edit form.');
+    $this->assertText('Membership number: ' . $membership->member_id, 'The member id is displayed for the member on the edit form.');
+
+    // The site's own label replaces the default (issue #26).
+    config_set('membership_entity.settings', 'member_id_label', 'Club no.');
+    $this->backdropGet($edit_path);
+    $this->assertText('Club no.: ' . $membership->member_id, 'The member id carries the site\'s chosen label.');
+    $this->assertNoText('Membership number: ', 'The default label is not shown once the site has chosen one.');
+    config_set('membership_entity.settings', 'member_id_label', '');
+
     $this->assertNoFieldByName('uid[0][value]', $this->member->name, 'The primary member field cannot be edited by a member.');
     $this->assertNoFieldByName('status', $membership->status, 'The membership status field cannot be edited by a member.');
 

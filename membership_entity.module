@@ -31,6 +31,40 @@ function membership_entity_get_status_list() {
 }
 
 /**
+ * Returns the label for a membership's member_id, as this site names it.
+ *
+ * Sites choose it on Memberships > Settings (issue #26): one with a single
+ * numbering scheme calls it what its members do, and one whose associations
+ * keep their own numbers can tell the two apart.
+ *
+ * @return string
+ *   The label, unescaped: plain text entered by an administrator.
+ */
+function membership_entity_member_id_label() {
+  $label = trim((string) config_get('membership_entity.settings', 'member_id_label'));
+  return $label !== '' ? $label : t('Membership number');
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for views_exposed_form.
+ *
+ * The shipped memberships View stores its member id filter label in active
+ * config, so sites keep whichever label they installed with. Where it is still
+ * one the module shipped, show the site's chosen label instead; a label the
+ * site has edited is left alone.
+ */
+function membership_entity_form_views_exposed_form_alter(&$form, &$form_state) {
+  if (empty($form_state['view']) || $form_state['view']->name !== 'membership_entity_memberships' || empty($form['#info']['filter-member_id']['label'])) {
+    return;
+  }
+  $shipped = array('Member ID', 'Site id number', 'Membership number');
+  if (in_array($form['#info']['filter-member_id']['label'], $shipped, TRUE)) {
+    // Views escapes the label when it renders the widget.
+    $form['#info']['filter-member_id']['label'] = membership_entity_member_id_label();
+  }
+}
+
+/**
  * implements hook_autoload_info().
  *
  * Return an array of files containing classes keyed by class name.
@@ -777,7 +811,7 @@ function membership_entity_field_extra_fields() {
         ),
         'membership' => array(
           'label' => t('Membership Information'),
-          'description' => t('Site id number, primary and secondary members, status, etc.'),
+          'description' => t('@label, primary and secondary members, status, etc.', array('@label' => membership_entity_member_id_label())),
           'weight' => 0,
         ),
       ),

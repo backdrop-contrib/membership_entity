@@ -9,7 +9,8 @@ active and taken away when it lapses.
 
 - Memberships are fieldable separately from users, and can have several types
   (individual, family, corporate and so on), each with its own role.
-- A site id number for every membership, never reused, plus optional
+- A number for every membership, never reused, labelled as you choose
+  (Memberships > Settings; "Membership number" by default), plus optional
   membership number fields checked for duplicates.
 - Terms: one year, five years, lifetime or any length you define, with grace
   periods, a fixed renewal date for a membership year, and a full history.

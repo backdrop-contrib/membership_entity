@@ -136,7 +136,7 @@ class MembershipEntityTokenMemberId extends MembershipEntityMemberIdAbstract {
 
     $form['pattern'] = array(
       '#type' => 'textfield',
-      '#title' => t('Site id number pattern'),
+      '#title' => t('@label pattern', array('@label' => membership_entity_member_id_label())),
       '#description' => t('The pattern to use to create the member id. You may enter data from the "Replacement patterns" below.'),
       '#required' => TRUE,
       '#default_value' => $settings['pattern'],

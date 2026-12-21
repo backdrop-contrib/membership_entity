@@ -24,8 +24,8 @@ class MembershipEntityMetadataController extends EntityDefaultMetadataController
     ) + $properties['mid'];
 
     $properties['member_id'] = array(
-      'label' => t('Site id number'),
-      'description' => t('The administrative number this site assigns the membership, unique across all membership types. Not the organisation’s own membership number.'),
+      'label' => membership_entity_member_id_label(),
+      'description' => t('The number this site assigns the membership, unique across all membership types.'),
       'required' => TRUE,
     ) + $properties['member_id'];
 

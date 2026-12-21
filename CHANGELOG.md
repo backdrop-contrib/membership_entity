@@ -3,6 +3,7 @@
 ## 1.x-1.4.1 (unreleased)
 
 ### Changed
+- "Site id number" is now labelled "Membership number" by default, and each site can choose its own label at Memberships > Settings (#26).
 - Term form: the modifiers table header reads "Change", matching the select label.
 
 ### Fixed

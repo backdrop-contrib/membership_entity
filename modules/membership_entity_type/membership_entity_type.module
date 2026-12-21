@@ -339,7 +339,7 @@ function membership_entity_type_field_extra_fields() {
 
     $extra['membership_entity'][$type->type]['form']['membership'] = array(
       'label' => t('Membership Information'),
-      'description' => t('Site id number, primary and secondary members, status, etc.'),
+      'description' => t('@label, primary and secondary members, status, etc.', array('@label' => membership_entity_member_id_label())),
       'weight' => 0,
     );
 

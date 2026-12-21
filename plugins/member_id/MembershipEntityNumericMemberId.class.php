@@ -61,7 +61,7 @@ class MembershipEntityNumericMemberId extends MembershipEntityMemberIdAbstract {
     $settings = $this->settings;
     $form['length'] = array(
       '#type' => 'number',
-      '#title' => t('Site id number length'),
+      '#title' => t('@label length', array('@label' => membership_entity_member_id_label())),
       '#description' => t("The minimum number of digits for the member id. Numeric ids with fewer digits will be padded with '0's (eg. 00001)."),
       '#min' => 1,
       '#required' => TRUE,
@@ -73,7 +73,7 @@ class MembershipEntityNumericMemberId extends MembershipEntityMemberIdAbstract {
     $form['start_note'] = array(
       '#type' => 'item',
       '#title' => t('Number new memberships from'),
-      '#markup' => t('Every membership type using site id numbers shares one sequence. Its starting number is set on the <a href="!url">membership settings</a> page.', array(
+      '#markup' => t('Every membership type using this format shares one sequence. Its starting number is set on the <a href="!url">membership settings</a> page.', array(
         '!url' => url('admin/memberships/settings'),
       )),
     );
@@ -97,7 +97,8 @@ class MembershipEntityNumericMemberId extends MembershipEntityMemberIdAbstract {
   public function validateSettings(array &$element, array &$form_state) {
     $schema = backdrop_get_schema('membership_entity');
     if ($element['length']['#value'] > $schema['fields']['member_id']['length']) {
-      form_error($element['length'], t('Site id number length cannot exceed %max.', array(
+      form_error($element['length'], t('@label length cannot exceed %max.', array(
+        '@label' => membership_entity_member_id_label(),
         '%max' => $schema['fields']['member_id']['length'],
       )));
     }

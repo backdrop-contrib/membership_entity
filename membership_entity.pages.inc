@@ -35,7 +35,7 @@ function membership_entity_settings_form($form, &$form_state, $data = array()) {
   $default_format = !empty($form_state['membership_entity']['member_id_format']) ? $form_state['membership_entity']['member_id_format'] : $data['member_id_format'];
   $form['membership_settings']['member_id_format'] = array(
     '#type' => 'radios',
-    '#title' => t('Site id number format'),
+    '#title' => t('@label format', array('@label' => membership_entity_member_id_label())),
     '#options' => $options,
     '#default_value' => $default_format,
     '#required' => TRUE,
@@ -62,7 +62,7 @@ function membership_entity_settings_form($form, &$form_state, $data = array()) {
   $settings_form = $handler->settingsForm($form_state);
   if (!empty($settings_form)) {
     $form['membership_settings']['member_id_settings']['#type'] = 'fieldset';
-    $form['membership_settings']['member_id_settings']['#title'] = t('Site id number settings');
+    $form['membership_settings']['member_id_settings']['#title'] = t('@label settings', array('@label' => membership_entity_member_id_label()));
     $form['membership_settings']['member_id_settings'] += $settings_form;
   }
 
@@ -265,9 +265,19 @@ function membership_entity_global_settings_form($form, &$form_state) {
   $form['numbers'] = array(
     '#type' => 'fieldset',
     '#title' => t('Membership numbers'),
-    '#description' => t('For membership types using the %format site id number format. All of them share one sequence.', array(
+    '#description' => t('The number every membership is given. The starting number is for membership types using the %format format, which all share one sequence.', array(
       '%format' => t('Numeric ID'),
     )),
+  );
+
+  $form['numbers']['member_id_label'] = array(
+    '#type' => 'textfield',
+    '#title' => t('Label'),
+    '#description' => t('What this site calls the number every membership is given, on forms, pages and in Views. Leave empty for %default. Where associations keep their own numbers as well, a label such as "Site membership number" tells the two apart.', array(
+      '%default' => t('Membership number'),
+    )),
+    '#default_value' => (string) $config->get('member_id_label'),
+    '#maxlength' => 64,
   );
 
   $form['numbers']['member_id_start'] = array(
@@ -372,8 +382,18 @@ function membership_entity_global_settings_form_submit($form, &$form_state) {
     ->set('join_path', trim($form_state['values']['join_path']))
     ->set('renew_path', trim($form_state['values']['renew_path']))
     ->set('member_id_start', trim($form_state['values']['member_id_start']))
+    ->set('member_id_label', trim($form_state['values']['member_id_label']))
     ->set('new_account_username', trim($form_state['values']['new_account_username']))
     ->save();
+
+  // The label is cached in the entity property info and the Views data.
+  if ($form['numbers']['member_id_label']['#default_value'] !== trim($form_state['values']['member_id_label'])) {
+    cache_clear_all('entity_property_info:', 'cache', TRUE);
+    if (module_exists('views')) {
+      // Views keeps its table data in the 'views' bin (views_cache_get()).
+      cache('views')->flush();
+    }
+  }
 
   backdrop_set_message(t('The configuration options have been saved.'));
 }
@@ -690,13 +710,13 @@ function membership_entity_form(&$form, &$form_state) {
       $schema = backdrop_get_schema('membership_entity');
       $form['membership']['member_id'] = array(
         '#type' => 'textfield',
-        // Named for what it is. This is the site's own identifier, generated
-        // from one sequence shared by every membership type, so it is unique
-        // across the site and cannot express "association A's member 001" —
-        // the organisation's own number belongs in a field with the "This
-        // field is a membership number" setting, which is scoped per parent.
-        '#title' => t('Site id number'),
-        '#description' => t('An administrative number the site gives every membership, unique across all membership types. It is not a membership number: the organisation’s own number belongs in a field marked as a membership number, which is scoped per association and may repeat between them.'),
+        // The site's own identifier, from one sequence shared by every
+        // membership type, so unique across the site. It cannot express
+        // "association A's member 001": that belongs in a field with the
+        // "This field is a membership number" setting, scoped per parent.
+        // The label is the site's choice (issue #26).
+        '#title' => check_plain(membership_entity_member_id_label()),
+        '#description' => t('The number the site gives every membership, unique across all membership types. Where an association keeps its own numbers, record those in a field marked as a membership number, which is scoped per association and may repeat between them.'),
         '#default_value' => $membership->member_id,
         '#required' => TRUE,
         '#maxlength' => $schema['fields']['member_id']['length'],
@@ -710,7 +730,7 @@ function membership_entity_form(&$form, &$form_state) {
 
       $form['membership']['member_id_display'] = array(
         '#type' => 'markup',
-        '#markup' => t('Site id number: %id', array('%id' => $membership->member_id)),
+        '#markup' => t('@label: %id', array('@label' => membership_entity_member_id_label(), '%id' => $membership->member_id)),
       );
     }
   }
@@ -1539,9 +1559,10 @@ function membership_entity_form_validate($form, &$form_state) {
   }
 
   if (!empty($values['member_id'])) {
-    // The site id number must be unique across every membership type.
+    // The member id must be unique across every membership type.
     if ((bool) db_query_range('SELECT mid FROM {membership_entity} WHERE mid <> :mid AND member_id = :member_id', 0, 1, array(':mid' => $membership->mid, ':member_id' => $values['member_id']))->fetchField()) {
-      form_set_error('member_id', t('Site id number %member_id is already in use.', array(
+      form_set_error('member_id', t('@label %member_id is already in use.', array(
+        '@label' => membership_entity_member_id_label(),
         '%member_id' => $values['member_id'],
       )));
     }

@@ -394,7 +394,7 @@ class MembershipEntityTermRenewTestCase extends MembershipEntityTermWebTestCase 
     $this->backdropGet($renew_path);
     $this->assertTitle("Renew membership $membership->member_id | " . config_get('system.core', 'site_name'), 'The renew form is displayed for a member.');
     $this->assertNoFieldByName('member_id', $membership->member_id, 'The member id cannot be edited by a member on the renew form.');
-    $this->assertText('Site id number: ' . $membership->member_id, 'The member id is displayed for the member on the renew form.');
+    $this->assertText('Membership number: ' . $membership->member_id, 'The member id is displayed for the member on the renew form.');
     $this->assertNoFieldByName('uid[0][value]', $member->name, 'The primary member field cannot be edited by a member on the renew form.');
     $this->assertNoFieldByName('membership_term[status]', $membership->status, 'The term status field cannot be edited by a member on the renew form.');
     $this->assertFieldByName('membership_term[term]', NULL, 'The renewal term field is displayed for a member on the renew form.');
