@@ -1,8 +1,11 @@
 # Changelog - Membership Entity
 
-## 1.x-1.4.1 (unreleased)
+## 1.x-1.4.1 (2026-12-21)
+
+Git tag: `1.x-1.4.1`.
 
 ### Changed
+- Term form: "Term Modifiers" is now "Modify term" and starts closed unless the term has modifiers; "Select Modifier" reads "Change" and "Add modifier" "Add to term"; the empty modifiers table is no longer shown (#28, @stpaultim).
 - "Site id number" is now labelled "Membership number" by default, and each site can choose its own label at Memberships > Settings (#26).
 - Term form: the modifiers table header reads "Change", matching the select label.
 
