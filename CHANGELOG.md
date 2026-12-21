@@ -1,5 +1,13 @@
 # Changelog - Membership Entity
 
+## 1.x-1.4.1 (unreleased)
+
+### Changed
+- Term form: the modifiers table header reads "Change", matching the select label.
+
+### Fixed
+- Term form: adding a modifier with no valid choice is refused. It used to add an empty modifier, and the term then failed to save with an error.
+
 ## 1.x-1.4.0 (2026-12-09)
 
 Git tag: `1.x-1.4.0`.

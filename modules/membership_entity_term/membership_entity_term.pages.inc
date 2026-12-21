@@ -853,6 +853,13 @@ function membership_entity_term_modifier_add_validate($form, &$form_state) {
   $values = &$form_state['values']['membership_term'];
   $modifier = $values['modifiers']['options'];
 
+  // The select is not required, so Form API lets an empty choice through.
+  // An empty modifier would make the term fail to save.
+  if (!isset($form['membership_term']['modifiers']['options']['#options'][$modifier])) {
+    form_set_error('membership_term][modifiers][options', t('Choose a change to add to the term.'));
+    return;
+  }
+
   // An end date is applied on save, not added to the list.
   if ($modifier == 'end_date') {
     form_set_error('membership_term][modifiers][options', t('An end date is applied when the term is saved; there is nothing to add.'));

@@ -1605,7 +1605,7 @@ function theme_membership_entity_term_available_term_lengths_element($variables)
 function theme_membership_entity_term_modifiers_element($variables) {
   $element = $variables['element'];
   $header = array(
-    array('data' => t('Modifier'), 'colspan' => 2),
+    array('data' => t('Change'), 'colspan' => 2),
   );
   $rows = array();
   $items = element_children($element);
